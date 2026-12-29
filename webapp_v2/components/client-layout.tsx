@@ -10,6 +10,7 @@ import { Toaster } from 'sonner';
 import { usePostHogIdentify } from '@/hooks/usePostHogIdentify';
 import { useFeatureTracking } from '@/hooks/useFeatureTracking';
 import { OnboardingRouteReadinessProvider } from '@/components/onboarding/onboarding-route-readiness';
+import { IS_LOCAL_MOCK_AUTH } from '@/lib/local-mock';
 
 // Define public routes that don't require authentication
 const publicRoutes = ['/login', '/forgot-password', '/resetpassword', '/invitations', '/welcome'];
@@ -83,6 +84,11 @@ export function ClientLayout({ children }: ClientLayoutProps) {
   // Protected routes - require authentication and include main layout
   return (
     <div id="client-layout-protected-route">
+      {IS_LOCAL_MOCK_AUTH && (
+        <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
+          Local test mode: sample data only. Backend changes are disabled.
+        </div>
+      )}
       <NavigationTitleHandler />
       <AuthGuard>
         <OnboardingRouteReadinessProvider>

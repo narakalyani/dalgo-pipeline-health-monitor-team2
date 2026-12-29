@@ -498,8 +498,8 @@ export function KPIPageComponent() {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="flex-shrink-0 border-b bg-background">
-        <div className="flex items-center justify-between mb-6 p-6 pb-0">
+      <div className="flex-shrink-0 border-b bg-background px-4 py-5 sm:px-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex items-start gap-3">
             {navigationSource && (
               <Button
@@ -514,29 +514,37 @@ export function KPIPageComponent() {
               </Button>
             )}
             <div>
-              <DocsLink path="/kpis">
-                <h1 className="text-3xl font-bold">Key Performance Indicators</h1>
-              </DocsLink>
-              <p className="text-muted-foreground mt-1">
+              <div className="flex items-center gap-2">
+                <Target className="h-6 w-6 text-emerald-600" aria-hidden="true" />
+                <DocsLink path="/kpis">
+                  <h1 className="text-2xl font-bold sm:text-3xl">Key Performance Indicators</h1>
+                </DocsLink>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Track business objectives with measurable KPIs linked to your metrics
               </p>
             </div>
           </div>
           {canCreateKpis && (
-            <Button variant="primary" onClick={handleCreate} data-testid="create-kpi-btn">
-              <Plus className="w-4 h-4 mr-2" />
-              CREATE KPI
+            <Button
+              variant="primary"
+              onClick={handleCreate}
+              data-testid="create-kpi-btn"
+              className="w-full sm:w-auto"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Create KPI
             </Button>
           )}
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-hidden p-6">
-        <div className="border rounded-lg bg-white p-5 h-full flex flex-col overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="flex min-h-full flex-col overflow-hidden rounded-lg border bg-card p-3 sm:p-5">
           {/* Filters + Pagination */}
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative w-full max-w-xs">
+          <div className="mb-4 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:gap-3">
+            <div className="relative col-span-2 w-full sm:col-span-1 sm:max-w-xs">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search KPIs..."
@@ -545,7 +553,7 @@ export function KPIPageComponent() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-9 h-9"
+                className="h-9 pl-9"
                 data-testid="kpi-search"
               />
             </div>
@@ -556,7 +564,7 @@ export function KPIPageComponent() {
                 setCurrentPage(1);
               }}
             >
-              <SelectTrigger className="w-28 h-9">
+              <SelectTrigger className="h-9 w-full sm:w-28">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -576,7 +584,7 @@ export function KPIPageComponent() {
                   setCurrentPage(1);
                 }}
               >
-                <SelectTrigger className="w-40 h-9">
+                <SelectTrigger className="h-9 w-full sm:w-40">
                   <SelectValue placeholder="Program" />
                 </SelectTrigger>
                 <SelectContent>
@@ -593,7 +601,7 @@ export function KPIPageComponent() {
               value={statusFilter || 'all'}
               onValueChange={(v) => setStatusFilter(v === 'all' ? '' : v)}
             >
-              <SelectTrigger className="w-44 h-9">
+              <SelectTrigger className="h-9 w-full sm:w-44">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -604,8 +612,8 @@ export function KPIPageComponent() {
               </SelectContent>
             </Select>
             {total > 0 && (
-              <div className="ml-auto flex items-center gap-4">
-                <span className="text-sm text-gray-600">
+              <div className="col-span-2 flex items-center justify-end gap-3 sm:ml-auto sm:gap-4">
+                <span className="text-sm text-muted-foreground">
                   {(currentPage - 1) * PAGE_SIZE + 1}&ndash;
                   {Math.min(currentPage * PAGE_SIZE, total)} of {total}
                 </span>
@@ -619,7 +627,7 @@ export function KPIPageComponent() {
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
-                  <span className="text-sm text-gray-600 px-2">
+                  <span className="px-2 text-sm text-muted-foreground">
                     {currentPage} of {totalPages}
                   </span>
                   <Button

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/authStore';
 import useSWR from 'swr';
+import { hasLocalMockSession, IS_LOCAL_MOCK_AUTH } from '@/lib/local-mock';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -23,7 +24,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   // Always try to fetch user data to check authentication status
-  const { data: orgUsersData, error: orgError, isLoading } = useSWR('/api/currentuserv2');
+  const currentUserKey = IS_LOCAL_MOCK_AUTH && !hasLocalMockSession() ? null : '/api/currentuserv2';
+  const { data: orgUsersData, error: orgError, isLoading } = useSWR(currentUserKey);
 
   useEffect(() => {
     // Initialize auth store on mount

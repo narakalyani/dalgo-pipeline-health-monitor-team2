@@ -213,6 +213,48 @@ We use two separate Celery workers for better task isolation:
 
 **Note**: The Canvas DBT worker handles resource-intensive DBT operations from the canvas, the Trial Clone worker handles trial account creation (autoscales 1-4 processes with load), while the default worker handles other background tasks like notifications and maintenance.
 
+## Pipeline Health Errors demo
+
+The feature adds monitor-owned tables while reusing Dalgo's existing
+organisation and user records. Apply migrations and seed the dedicated
+`pipeline-health-demo` organisation; the seed command never writes its sample
+pipelines or runs into another organisation.
+
+```sh
+uv run python manage.py migrate
+uv run python manage.py seed_pipeline_health_demo
+```
+
+The seed creates six pipelines and 30 days of repeatable synthetic history,
+including timeouts, a login failure, a source-column failure, a missed run,
+low row counts, missing values, duplicate records, delays and retries. Running
+the command again updates the same schedule slots rather than duplicating runs
+or sample records. The table/column list and planted problems are documented in
+[`ddpui/pipeline_health/data_dictionary.md`](ddpui/pipeline_health/data_dictionary.md).
+
+To run the minute-by-minute checks, alert dispatch and two-hour escalation,
+start a worker and Celery Beat in separate terminals:
+
+```sh
+uv run celery -A ddpui worker -Q default -P solo
+uv run celery -A ddpui beat
+```
+
+The backend API is available under `/api/pipeline-health/` and scopes every
+read or action to the authenticated user's organisation. For email, configure
+the existing SES environment variables and leave
+`PIPELINE_HEALTH_ALERT_CHANNEL=email`; seeded recipients use reserved `.test`
+addresses. Slack webhook URLs are read only from the environment variable
+`PIPELINE_HEALTH_SLACK_WEBHOOKS`, keyed by `pipeline-slug:error-type`; do not
+put webhook URLs in source control. `PIPELINE_HEALTH_ERRORS_URL` controls the
+link included in notifications.
+
+For a frontend-only demo, run the existing local mock mode and open `/errors`.
+It uses browser-local synthetic state, and assignment, rerun and acknowledge
+actions do not write to the backend. To trigger the planted backend failures,
+run `seed_pipeline_health_demo`; the resulting incidents are created by the
+same checks used by the minute task.
+
 ## Using Docker
 Follow the steps below:
 

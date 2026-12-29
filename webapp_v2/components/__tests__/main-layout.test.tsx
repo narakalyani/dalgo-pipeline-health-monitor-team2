@@ -64,6 +64,16 @@ describe('getNavItems', () => {
     expect(items.find((i) => i.title === 'Alerts')?.hide).toBeFalsy();
   });
 
+  it('shows Errors to data roles and hides it from members', () => {
+    const memberItems = getNavItems('/', false, () => false, undefined, ROLES.MEMBER);
+    expect(memberItems.find((item) => item.title === 'Errors')?.hide).toBe(true);
+
+    for (const role of [ROLES.ANALYST, ROLES.ADMIN, ROLES.SUPER_ADMIN]) {
+      const items = getNavItems('/', false, () => false, undefined, role);
+      expect(items.find((item) => item.title === 'Errors')?.hide).toBeFalsy();
+    }
+  });
+
   it('shows the Data section for the analyst role', () => {
     const items = getNavItems('/', false, () => false, undefined, ROLES.ANALYST);
     expect(items.find((i) => i.title === 'Data')?.hide).toBeFalsy();

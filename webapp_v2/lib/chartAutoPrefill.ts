@@ -7,12 +7,12 @@ interface TableColumn {
 }
 
 const isTextColumn = (dataType: string) => {
-  const type = dataType.toLowerCase();
+  const type = typeof dataType === 'string' ? dataType.toLowerCase() : '';
   return type.includes('varchar') || type.includes('text') || type.includes('char');
 };
 
 const isNumberColumn = (dataType: string) => {
-  const type = dataType.toLowerCase();
+  const type = typeof dataType === 'string' ? dataType.toLowerCase() : '';
   return (
     type.includes('integer') ||
     type.includes('decimal') ||
@@ -127,8 +127,9 @@ export function generateAutoPrefilledConfig(
       const firstTextCol = columns.find((col) => isTextColumn(col.data_type));
       const firstDateCol = columns.find(
         (col) =>
-          col.data_type.toLowerCase().includes('timestamp') ||
-          col.data_type.toLowerCase().includes('date')
+          typeof col.data_type === 'string' &&
+          (col.data_type.toLowerCase().includes('timestamp') ||
+            col.data_type.toLowerCase().includes('date'))
       );
 
       config.computation_type = 'aggregated' as const;

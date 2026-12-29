@@ -15,6 +15,10 @@ from django.utils.text import slugify
 from celery.schedules import crontab
 from ddpui.celery import app, Celery
 from ddpui.celeryworkers.alert_tasks import dispatch_due_alerts
+from ddpui.pipeline_health.tasks import (
+    dispatch_pipeline_health_alerts,
+    evaluate_pipeline_health_task,
+)
 from ddpui.settings import PRODUCTION
 
 
@@ -1292,6 +1296,12 @@ def setup_periodic_tasks(sender: Celery, **kwargs):
     # alerts dispatcher; wakes once a minute and enqueues evaluators for any
     # alerts whose most recent cron tick hasn't been claimed yet
     sender.add_periodic_task(60.0, dispatch_due_alerts.s(), name="alerts dispatcher")
+    sender.add_periodic_task(
+        60.0, evaluate_pipeline_health_task.s(), name="pipeline health checks"
+    )
+    sender.add_periodic_task(
+        60.0, dispatch_pipeline_health_alerts.s(), name="pipeline health alert delivery"
+    )
 
     # clear stuck task locks; every 5 minutes
     sender.add_periodic_task(300.0, clear_stuck_locks.s(), name="clear stuck task locks")
