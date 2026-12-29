@@ -1,6 +1,7 @@
 // Centralized API config and fetch utility
 
 import { useAuthStore } from '@/stores/authStore';
+import { getLocalMockApiResponse, IS_LOCAL_MOCK_AUTH } from '@/lib/local-mock';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8002';
 
@@ -113,6 +114,10 @@ function handleAuthFailure(requestPath: string) {
 }
 
 async function apiFetch(path: string, options: RequestInit = {}, retryCount = 0): Promise<any> {
+  if (IS_LOCAL_MOCK_AUTH) {
+    return getLocalMockApiResponse(path, options.method || 'GET', options.body);
+  }
+
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
 
   const isFormData = options.body instanceof FormData;
@@ -290,6 +295,10 @@ export function apiDelete(path: string, options: RequestInit = {}) {
 
 // Helper for public GET requests (no auth, no cookies)
 export async function apiPublicGet(path: string) {
+  if (IS_LOCAL_MOCK_AUTH) {
+    return getLocalMockApiResponse(path, 'GET');
+  }
+
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
   const response = await fetch(url);
   if (!response.ok) {
@@ -300,6 +309,10 @@ export async function apiPublicGet(path: string) {
 
 // Helper for public POST requests (no auth, no cookies)
 export async function apiPublicPost(path: string, body: any, queryParams?: URLSearchParams) {
+  if (IS_LOCAL_MOCK_AUTH) {
+    throw new Error(`Public API writes are disabled in local mock mode: POST ${path}`);
+  }
+
   const base = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
   const url = queryParams?.toString() ? `${base}?${queryParams}` : base;
   const response = await fetch(url, {
@@ -325,6 +338,10 @@ export async function apiPublicPost(path: string, body: any, queryParams?: URLSe
 
 // Helper for POST requests that return binary data
 export async function apiPostBinary(path: string, body: any, options: RequestInit = {}) {
+  if (IS_LOCAL_MOCK_AUTH) {
+    throw new Error(`Binary API writes are disabled in local mock mode: POST ${path}`);
+  }
+
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
   const headers: HeadersInit = {
     ...getHeaders(),
@@ -348,6 +365,10 @@ export async function apiPostBinary(path: string, body: any, options: RequestIni
 
 // Helper for GET requests that return binary data (e.g. file downloads)
 export async function apiGetBinary(path: string, options: RequestInit = {}) {
+  if (IS_LOCAL_MOCK_AUTH) {
+    throw new Error(`Binary API reads are unavailable in local mock mode: GET ${path}`);
+  }
+
   const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
   const selectedOrgSlug = getSelectOrg();
   const headers: HeadersInit = {

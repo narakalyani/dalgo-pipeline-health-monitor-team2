@@ -45,7 +45,7 @@ A modern web application built with Next.js 15 and React 19, featuring a compreh
 ```
 webapp_v2/
 ├── app/                    # Next.js app router pages
-├── components/            
+├── components/
 │   ├── ui/                # Reusable UI components
 │   ├── charts/            # Chart components
 │   ├── dashboard/         # Dashboard-specific components
@@ -85,6 +85,14 @@ npm run dev
 ```
 
 3. Open [http://localhost:3001](http://localhost:3001)
+
+In local development, the sign-in form accepts any input and uses a mock user with sample data.
+The pipeline overview and Alerts page include a 30-day synthetic NGO pipeline demonstration
+dataset, clearly labeled as synthetic and never connected to live Dalgo data. In mock mode,
+dashboards, charts, and pipeline-error actions use browser-local demo state; other unsupported
+writes remain disabled, and the mock API never calls the backend. Set
+`NEXT_PUBLIC_LOCAL_MOCK_AUTH=false` in `.env.local` to use the real backend login. Mock
+authentication and synthetic demo data are disabled in production.
 
 ## Available Scripts
 

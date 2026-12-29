@@ -34,6 +34,7 @@ import type { AlertListItem } from '@/types/alerts';
 import { AlertType } from '@/types/alerts';
 import { ADMIN_ROLES, PERMISSIONS, useRbac } from '@/lib/rbac';
 import { useAuthStore } from '@/stores/authStore';
+import { PipelineHealthAlertsDashboard } from '@/components/pipeline/health/pipeline-health-dashboard';
 
 export default function AlertsPage() {
   const { hasPermission } = useRbac();
@@ -132,6 +133,9 @@ export default function AlertsPage() {
 
       <div id="alerts-content-wrapper" className="flex-1 overflow-hidden px-6">
         <div id="alerts-scrollable-content" className="h-full overflow-y-auto py-4">
+          <div className="mb-6">
+            <PipelineHealthAlertsDashboard />
+          </div>
           <AlertsTable
             alerts={alerts}
             isLoading={isLoading}

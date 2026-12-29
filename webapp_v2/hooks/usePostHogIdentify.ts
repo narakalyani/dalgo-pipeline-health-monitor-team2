@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { identifyUser, identifyOrg, resetAnalytics } from '@/lib/analytics';
+import { IS_LOCAL_MOCK_AUTH, LOCAL_MOCK_ORG_USER } from '@/lib/local-mock';
 
 // Bridges auth state to PostHog: identify the person (by user_id) + organization
 // group on login, reset on logout. Mounted once in client-layout.tsx.
@@ -27,6 +28,7 @@ export function usePostHogIdentify(): void {
     // chosen. With person_profiles:'identified_only' that window produces no
     // person profile — expected, not a bug.
     const orgUser = getCurrentOrgUser();
+    if (IS_LOCAL_MOCK_AUTH && orgUser?.email === LOCAL_MOCK_ORG_USER.email) return;
     const orgSlug = currentOrg?.slug ?? null;
     if (
       orgUser?.user_id &&

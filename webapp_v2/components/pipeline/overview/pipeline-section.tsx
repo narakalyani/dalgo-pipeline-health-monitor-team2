@@ -82,7 +82,10 @@ export function PipelineSection({ pipeline, scaleToRuntime, onScaleChange }: Pip
   const logStatus = getRunDisplayStatus(selectedRun);
 
   return (
-    <div data-testid={`pipeline-section-${pipeline.deploymentName}`}>
+    <div
+      id={`pipeline-section-${pipeline.deploymentName}`}
+      data-testid={`pipeline-section-${pipeline.deploymentName}`}
+    >
       {/* Pipeline name as header */}
       <h2 className="text-base font-medium text-gray-700 mb-2">{pipeline.name}</h2>
 

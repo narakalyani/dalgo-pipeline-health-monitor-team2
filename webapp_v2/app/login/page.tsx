@@ -13,6 +13,12 @@ import { trackEvent } from '@/lib/analytics';
 import { ANALYTICS_EVENTS } from '@/constants/analytics';
 import { Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
+import {
+  hasLocalMockSession,
+  IS_LOCAL_MOCK_AUTH,
+  LOCAL_MOCK_AUTH_KEY,
+  LOCAL_MOCK_ORG_USER,
+} from '@/lib/local-mock';
 
 interface LoginForm {
   username: string;
@@ -45,6 +51,14 @@ function LoginForm() {
   // Handle login
   const onLogin = async (data: LoginForm) => {
     try {
+      if (IS_LOCAL_MOCK_AUTH) {
+        localStorage.setItem(LOCAL_MOCK_AUTH_KEY, 'true');
+        setOrgUsers([LOCAL_MOCK_ORG_USER]);
+        setSelectedOrg(LOCAL_MOCK_ORG_USER.org.slug);
+        setAuthenticated(true);
+        return;
+      }
+
       await apiPost('/api/v2/login/', {
         username: data.username,
         password: data.password,
@@ -59,6 +73,14 @@ function LoginForm() {
       setError('root', { message: error.message || 'Login failed' });
     }
   };
+
+  useEffect(() => {
+    if (IS_LOCAL_MOCK_AUTH && hasLocalMockSession()) {
+      setOrgUsers([LOCAL_MOCK_ORG_USER]);
+      setSelectedOrg(LOCAL_MOCK_ORG_USER.org.slug);
+      setAuthenticated(true);
+    }
+  }, [setAuthenticated, setOrgUsers, setSelectedOrg]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -100,6 +122,11 @@ function LoginForm() {
             </div>
             <h1 className="text-2xl font-bold mb-2">Welcome to Dalgo</h1>
             <p className="text-gray-600 dark:text-gray-400">Sign in to your account</p>
+            {IS_LOCAL_MOCK_AUTH && (
+              <p className="mt-2 text-xs text-amber-700">
+                Local test mode: any input is accepted; sample data only.
+              </p>
+            )}
           </div>
 
           {searchParams.get('reset') === 'success' && (
@@ -121,7 +148,9 @@ function LoginForm() {
               type="text"
               autoComplete="username"
               placeholder="eg. user@domain.com"
-              {...register('username', { required: 'Username is required' })}
+              {...register('username', {
+                required: IS_LOCAL_MOCK_AUTH ? false : 'Username is required',
+              })}
               className="mt-1"
             />
             {errors.username && (
@@ -136,7 +165,9 @@ function LoginForm() {
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="Enter your password"
-                {...register('password', { required: 'Password is required' })}
+                {...register('password', {
+                  required: IS_LOCAL_MOCK_AUTH ? false : 'Password is required',
+                })}
               />
               <Button
                 type="button"

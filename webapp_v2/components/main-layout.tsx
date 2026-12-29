@@ -15,6 +15,7 @@ import {
   Settings,
   FileText,
   AlertTriangle,
+  CircleAlert,
   ChevronDown,
   Home,
   LayoutDashboard,
@@ -156,6 +157,13 @@ export const getNavItems = (
       href: '/alerts',
       icon: AlertTriangle,
       isActive: currentPath.startsWith('/alerts'),
+    },
+    {
+      title: 'Errors',
+      href: '/errors',
+      icon: CircleAlert,
+      isActive: currentPath.startsWith('/errors'),
+      visibleToRoles: DATA_SECTION_ROLES,
     },
     {
       title: 'Data',

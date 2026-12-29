@@ -105,6 +105,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "corsheaders",
     "ddpui",
+    "ddpui.pipeline_health.apps.PipelineHealthConfig",
     "django_prometheus",
     "django_extensions",
     "channels",

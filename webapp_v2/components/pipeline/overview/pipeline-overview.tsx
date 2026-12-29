@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { usePipelineOverview } from '@/hooks/api/usePipelines';
+import { PipelineHealthOverview } from '@/components/pipeline/health/pipeline-health-dashboard';
 import { PipelineSection } from './pipeline-section';
 
 /**
@@ -43,6 +44,8 @@ export function PipelineOverview() {
 
   return (
     <div className="w-full">
+      <PipelineHealthOverview />
+
       {/* Pipeline list */}
       <div className="space-y-6 pb-8">
         {pipelines.length === 0 ? (
